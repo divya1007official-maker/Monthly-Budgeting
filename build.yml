@@ -1,0 +1,51 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Add signing key
+        env:
+          KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          test -n "$KEY" || { echo "Add the SIGNING_KEY secret first"; exit 1; }
+          mkdir -p ~/.android
+          echo "$KEY" | base64 -d > ~/.android/debug.keystore
+      - name: Create Android project
+        run: |
+          mkdir www
+          cp index.html icon-192.png icon-512.png manifest.webmanifest www/
+          npm install
+          npx cap add android
+      - name: Add Google sign-in
+        run: |
+          cp MainActivity.java DriveAuthPlugin.java android/app/src/main/java/com/divya/passbook/
+          echo "dependencies { implementation 'com.google.android.gms:play-services-auth:21.4.0' }" >> android/app/build.gradle
+      - name: Use app icon
+        run: |
+          res=android/app/src/main/res
+          rm -rf $res/mipmap-anydpi-v26
+          for d in $res/mipmap-*; do
+            convert icon-512.png -resize 192x192 $d/ic_launcher.png
+            cp $d/ic_launcher.png $d/ic_launcher_round.png
+          done
+      - name: Set version number
+        run: sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+      - name: Build APK
+        run: cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Passbook-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
