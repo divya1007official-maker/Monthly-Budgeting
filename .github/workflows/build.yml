@@ -31,8 +31,12 @@ jobs:
           npx cap add android
       - name: Add Google sign-in
         run: |
-          cp MainActivity.java DriveAuthPlugin.java android/app/src/main/java/com/divya/passbook/
+          cp *.java android/app/src/main/java/com/divya/passbook/
           echo "dependencies { implementation 'com.google.android.gms:play-services-auth:21.4.0' }" >> android/app/build.gradle
+      - name: Add notification reader
+        run: |
+          sed -i 's#</application>#<service android:name=".NotifService" android:label="Passbook" android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service></application>#' android/app/src/main/AndroidManifest.xml
+          grep -q NotifService android/app/src/main/AndroidManifest.xml
       - name: Use app icon
         run: |
           res=android/app/src/main/res
