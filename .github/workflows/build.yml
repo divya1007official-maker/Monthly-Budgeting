@@ -38,8 +38,8 @@ jobs:
           res=android/app/src/main/res
           rm -rf $res/mipmap-anydpi-v26
           for d in $res/mipmap-*; do
-            convert icon-512.png -resize 192x192 $d/ic_launcher.png
-            cp $d/ic_launcher.png $d/ic_launcher_round.png
+            cp icon-192.png $d/ic_launcher.png
+            cp icon-192.png $d/ic_launcher_round.png
           done
       - name: Set version number
         run: sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
