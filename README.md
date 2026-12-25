@@ -1,1 +1,1 @@
-# Monthly-Budgeting
+# Monthly Budgeting
