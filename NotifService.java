@@ -14,7 +14,7 @@ import org.json.JSONObject;
 public class NotifService extends NotificationListenerService {
     static final Object LOCK = new Object();
     private static final Pattern BANK = Pattern.compile(
-        "(?is)(?=.*(INR|Rs\\.?|₹)\\s*\\d)(?=.*(a/c|account|card))(?=.*(credited|debited|sent|spent|withdrawn))");
+        "(?is)(?=.*(INR|Rs\\.?|₹)\\s*\\d)(?=.*(a/c|acct|account|card))(?=.*(credited|debited|sent|spent|withdrawn|received|paid|deposited|deducted|charged|purchase|withdrawal|refunded|transferred|txn|transaction|\\bdr\\b|\\bcr\\b))");
 
     static SharedPreferences store(Context c) {
         return c.getSharedPreferences("notif", Context.MODE_PRIVATE);
